@@ -60,8 +60,14 @@ jobs:
             FRP_VERSION="${{ github.event.inputs.frp_version }}"
             echo "Using manually specified version: $FRP_VERSION"
           else
-            FRP_VERSION=$(curl -s "https://api.github.com/repos/fatedier/frp/releases/latest" | jq -r '.tag_name')
+            FRP_VERSION=$(curl -s -H "Authorization: Bearer ${{ github.token }}" "https://api.github.com/repos/fatedier/frp/releases/latest" | jq -r '.tag_name')
             echo "Latest FRP version: $FRP_VERSION"
+          fi
+
+                    # 版本号取不到（API 限流等）时直接失败，别拿 null 去构建
+          if [ -z "$FRP_VERSION" ] || [ "$FRP_VERSION" = "null" ]; then
+            echo "❌ Failed to fetch FRP version (empty or null, likely GitHub API rate limit)"
+            exit 1
           fi
 
           # 检查是否强制构建
