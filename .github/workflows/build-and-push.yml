@@ -64,7 +64,7 @@ jobs:
             echo "Latest FRP version: $FRP_VERSION"
           fi
 
-                    # 版本号取不到（API 限流等）时直接失败，别拿 null 去构建
+          # 版本号取不到（API 限流等）时直接失败，别拿 null 去构建
           if [ -z "$FRP_VERSION" ] || [ "$FRP_VERSION" = "null" ]; then
             echo "❌ Failed to fetch FRP version (empty or null, likely GitHub API rate limit)"
             exit 1
