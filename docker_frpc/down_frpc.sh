@@ -93,7 +93,20 @@ else
     echo "Pre-built binary not found. Compiling from source for $PLATFORM (GOARCH=$go_arch)..."
     SRC_DIR="/tmp/frp_source"
     mkdir -p "$SRC_DIR"
-    wget -q -O - "https://github.com/fatedier/frp/archive/refs/tags/v${FRP_VERSION}.tar.gz" | tar -xz -C "$SRC_DIR" --strip-components=1
+    SRC_TARBALL="/tmp/frp-src.tar.gz"
+    SRC_URL="https://codeload.github.com/fatedier/frp/tar.gz/refs/tags/v${FRP_VERSION}"
+    echo "Downloading FRP source from $SRC_URL"
+    attempt=1
+    until wget --tries=1 --timeout=30 -O "$SRC_TARBALL" "$SRC_URL" && [ -s "$SRC_TARBALL" ] && tar -tzf "$SRC_TARBALL" > /dev/null 2>&1; do
+      if [ "$attempt" -ge 3 ]; then
+        echo "Error: failed to download FRP source after $attempt attempts" >&2
+        exit 1
+fi
+  echo "Source download attempt $attempt failed, retrying in 5 seconds..."
+    attempt=$((attempt + 1))
+      sleep 5
+done
+tar -xzf "$SRC_TARBALL" -C "$SRC_DIR" --strip-components=1
     cd "$SRC_DIR"
     export CGO_ENABLED=0
     export GOOS=linux
