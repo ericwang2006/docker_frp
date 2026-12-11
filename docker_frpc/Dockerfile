@@ -6,7 +6,7 @@ ARG TARGETARCH
 ARG TARGETVARIANT
 ARG FRP_VERSION
 
-RUN apk --no-cache add wget jq tar
+RUN apk --no-cache add wget jq tar ca-certificates
 
 COPY down_frpc.sh /build/down_frpc.sh
 RUN chmod +x /build/down_frpc.sh && \
